@@ -77,8 +77,8 @@ namespace FL.Fontend.Controllers
             #endregion
 
             #region 本卦
-            string PGPlate = string.Empty, PGPlate2 = string.Empty;
-            model.LabelMainPG = PGHelper.GetPG(model.LabelMainPGKey, ref PGPlate);
+            string PGPlate = string.Empty, PGPlate2 = string.Empty, PGPlateNum = string.Empty, PGPlateNum2 = string.Empty;
+            model.LabelMainPG = PGHelper.GetPG(model.LabelMainPGKey, ref PGPlate, ref PGPlateNum);
             model.PGPlate = PGPlate;
             string mainNGStr = PGHelper.GetPGNG(model.LabelMainPGKey);
             model.LabelMainNG1 = mainNGStr.Substring(5, 1);
@@ -87,12 +87,13 @@ namespace FL.Fontend.Controllers
             model.LabelMainNG4 = mainNGStr.Substring(2, 1);
             model.LabelMainNG5 = mainNGStr.Substring(1, 1);
             model.LabelMainNG6 = mainNGStr.Substring(0, 1);
+            PGHelper.GetShiYing(ref model, PGPlateNum);
             #endregion
 
             #region 化卦
             if (!string.IsNullOrEmpty(model.LabelDetailPGKey) && model.LabelMainPGKey != model.LabelDetailPGKey)
             {
-                model.LabelDetailPG = PGHelper.GetPG(model.LabelDetailPGKey, ref PGPlate2);
+                model.LabelDetailPG = PGHelper.GetPG(model.LabelDetailPGKey, ref PGPlate2, ref PGPlateNum2);
                 string detailNGStr = PGHelper.GetPGNG(model.LabelDetailPGKey);
                 model.LabelDetailNG1 = detailNGStr.Substring(5, 1);
                 model.LabelDetailNG2 = detailNGStr.Substring(4, 1);
@@ -105,6 +106,7 @@ namespace FL.Fontend.Controllers
             #endregion
 
             PGHelper.GetLiuQin(ref model);
+            PGHelper.GetLiuShou(ref model);
 
             return Index(model);
         }
