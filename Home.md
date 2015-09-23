@@ -20,8 +20,61 @@ namespace FL.Fontend.Controllers
         [HttpPost]
         public ActionResult Index(EightTextClass model, int? page = 1)
         {
+            #region Setting Now Time
+            model.ddlYear = DateTime.Now.Year.ToString();
+            string monthStr = DateTime.Now.Month.ToString();
+            string dayStr = DateTime.Now.Day.ToString();
+            string hourStr = DateTime.Now.Hour.ToString();
+            string minuteStr = DateTime.Now.Minute.ToString();
+            model.ddlMonth = monthStr.Length < 2 ? "0" + monthStr : monthStr;
+            model.ddlDay = dayStr.Length < 2 ? "0" + dayStr : dayStr;
+            model.ddlHour = hourStr.Length < 2 ? "0" + hourStr : hourStr;
+            model.ddlMinute = minuteStr.Length < 2 ? "0" + minuteStr : minuteStr;
+            #endregion
+
+            #region Get Eight Text
+            EightTextHelper.Get24Days(ref model);
+
+            int iS = int.Parse(model.ddlYear);
+            string tStr = model.ddlYear.Substring(model.ddlYear.Length - 1, 1);
+            string color24Str = string.Empty;
+            int num = int.Parse(model.ddlYear) % 12;
+            model.LabelE1 = EightTextHelper.GetYearT(tStr);
+            model.LabelE2 = EightTextHelper.GetYearD(num.ToString());
+            model.LabelE4 = EightTextHelper.GetMonthD(model, ref color24Str);
+            ViewBag.message = string.Format(@"<script type='text/javascript' language='javascript'>Run24Color({0});</script>", color24Str);
+            model.LabelE3 = EightTextHelper.GetMonthT(model.LabelE1, model.LabelE4);
+
+            if (model.LabelE4 == "丑" || (model.ddlMonth == "01" && model.LabelE4 == "子"))
+            {
+                int iS2 = iS - 1;
+                tStr = iS2.ToString().Substring(iS2.ToString().Length - 1, 1);
+                num = iS2 % 12;
+
+                model.LabelE1 = EightTextHelper.GetYearT(tStr);
+                model.LabelE2 = EightTextHelper.GetYearD(num.ToString());
+                model.LabelE3 = EightTextHelper.GetMonthT(model.LabelE1, model.LabelE4);
+            }
+
+            string tDayStr = string.Empty, dDayStr = string.Empty, tenGodStr = string.Empty;
+            EightTextHelper.GetDay(iS.ToString(), model.ddlMonth, model.ddlDay, ref tDayStr, ref dDayStr);
+            model.LabelE5 = tDayStr;
+            model.LabelE6 = dDayStr;
+            model.LabelE8 = EightTextHelper.GetTimeD(iS.ToString(), model.ddlMonth, model.ddlDay, model.ddlHour, model.ddlMinute);
+            model.LabelE7 = EightTextHelper.GetTimeT(model.LabelE5, model.LabelE8);
+
+            ViewBag.message1 = @"<script type='text/javascript' language='javascript'>$('#divEightText').show();$('input[id^=\""" + "b" + "\"]').hide();$('#b7').show();</script>";
+
+            #endregion
+
+            #region 基本
             model.IsAction = "0";
             PGHelper.GetIsAction(ref model);
+            model.PGWangXiang = PGHelper.GetWangXiang(model.LabelE4);
+            model.PGYuePo = PGHelper.GetChong(model.LabelE4);
+            model.PGRiChong = PGHelper.GetChong(model.LabelE6);
+            PGHelper.GetKongWang(ref model);
+            #endregion
 
             #region 本卦
             string PGPlate = string.Empty, PGPlate2 = string.Empty;
@@ -50,6 +103,8 @@ namespace FL.Fontend.Controllers
                 GetDetailImg(ref model);
             }
             #endregion
+
+            PGHelper.GetLiuQin(ref model);
 
             return Index(model);
         }
