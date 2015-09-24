@@ -63,7 +63,14 @@ namespace FL.Fontend.Controllers
             model.LabelE8 = EightTextHelper.GetTimeD(iS.ToString(), model.ddlMonth, model.ddlDay, model.ddlHour, model.ddlMinute);
             model.LabelE7 = EightTextHelper.GetTimeT(model.LabelE5, model.LabelE8);
 
-            ViewBag.message1 = @"<script type='text/javascript' language='javascript'>$('#divEightText').show();$('input[id^=\""" + "b" + "\"]').hide();$('#b7').show();</script>";
+            if (model.hfIsAuto == "1")
+            {
+                ViewBag.message1 = @"<script type='text/javascript' language='javascript'>$('input[id^=\""" + "b" + "\"], #divYu, #divFirst, #divManual').hide();$('#divEightText, #b7, #divPG, #divAuto').show();</script>";
+            }
+            else
+            {
+                ViewBag.message1 = @"<script type='text/javascript' language='javascript'>$('#divYu, #divFirst, #divAuto, #yangBtn, #yangDuBtn, #yinBtn, #yinDuBtn').hide();$('#divEightText, #divPG, #divManual').show();$('#lblManual').text('');</script>";
+            }
 
             #endregion
 
